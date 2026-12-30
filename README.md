@@ -47,6 +47,21 @@ uv run --env-file .env python relay.py
 uv run --env-file .env python -c "import asyncio; from agent.rubika_api import get_me; print(asyncio.run(get_me()))"
 ```
 
+## ساخت exe ویندوز (اختیاری)
+
+در حالت عادی agent با `mistral agents serve` اجرا می‌شود. فایل exe همه‌چیز را در یک فرآیند اجرا می‌کند (agent در-process + relay) و به `mistral agents serve` نیاز ندارد. در حالت exe، حافظه sessionها با restart پاک می‌شود.
+
+```bash
+uv sync --extra exe
+uv run python build_exe.py
+```
+
+خروجی: `dist/rubika-relay.exe`. سپس فایل `.env` (با `MISTRAL_API_KEY` و `RUBIKA_BOT_TOKEN`) را کنار exe بگذارید و exe را اجرا کنید.
+
+برای اجرا بدون exe ولی در-process، متغیر `AGENT_IN_PROCESS=1` را در `.env` بگذارید.
+
+اگر در build خطا گرفتید، پیغام خطا را بفرستید تا کانفیگ را اصلاح کنم.
+
 ## تست‌های واحد
 
 ```bash

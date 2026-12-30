@@ -1,3 +1,4 @@
+import relay
 from relay import parse_message
 
 
@@ -38,3 +39,16 @@ def test_ignores_missing_chat_id():
         "new_message": {"sender_type": "User", "text": "hello"},
     }
     assert parse_message(update) is None
+
+
+def test_connect_in_process(monkeypatch):
+    from agent.main import agent
+
+    monkeypatch.setattr(relay, "IN_PROCESS", True)
+    assert relay.connect() is agent
+
+
+def test_in_process_mode_skips_persistence(monkeypatch):
+    monkeypatch.setattr(relay, "IN_PROCESS", True)
+    assert relay.load_sessions() == {}
+    relay.save_sessions({"g1": "s1"})

@@ -2,13 +2,22 @@ import asyncio
 import contextlib
 import json
 import os
+import sys
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+if getattr(sys, "frozen", False):
+    load_dotenv(Path(sys.executable).parent / ".env")
+else:
+    load_dotenv()
 
 from mistralai import agents
 
 from agent import rubika_api
 from agent.main import ChatContext
 
+IN_PROCESS = os.environ.get("AGENT_IN_PROCESS") == "1" or getattr(sys, "frozen", False)
 STATE_FILE = Path(os.environ.get("RELAY_STATE_FILE", "sessions.json"))
 
 
@@ -27,16 +36,24 @@ def parse_message(update: dict) -> tuple[str, str] | None:
 
 
 def load_sessions() -> dict[str, str]:
+    if IN_PROCESS:
+        return {}
     if STATE_FILE.is_file():
         return json.loads(STATE_FILE.read_text())
     return {}
 
 
 def save_sessions(sessions: dict[str, str]) -> None:
+    if IN_PROCESS:
+        return
     STATE_FILE.write_text(json.dumps(sessions, ensure_ascii=False, indent=2))
 
 
 def connect() -> agents.Agent:
+    if IN_PROCESS:
+        from agent.main import agent
+
+        return agent
     return agents.Agent.load_from(agent_name=os.environ.get("AGENT_NAME", "rubika-data-agent"))
 
 
