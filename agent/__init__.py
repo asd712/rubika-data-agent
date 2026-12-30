@@ -1,0 +1,3 @@
+MISTRAL_API_KEY=
+RUBIKA_BOT_TOKEN=
+AGENT_NAME=rubika-data-agent
